@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+<title>FraudLens | Scam Checker</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #080e1c;
+  color: #f1f5f9;
+}
+
+header {
+  padding: 20px;
+  background: #111b30;
+  border-bottom: 1px solid #263750;
+}
+
+.brand {
+  font-size: 26px;
+  font-weight: bold;
+  color: #38bdf8;
+}
+
+main {
+  max-width: 700px;
+  margin: auto;
+  padding: 25px 18px;
+}
+
+.hero {
+  text-align: center;
+  padding: 25px 0;
+}
+
+.shield {
+  font-size: 60px;
+}
+
+h1 {
+  font-size: 36px;
+  margin: 12px 0;
+}
+
+p {
+  line-height: 1.6;
+  color: #b8c7db;
+}
+
+.panel {
+  background: #111b30;
+  border: 1px solid #263750;
+  border-radius: 18px;
+  padding: 22px;
+  margin: 20px 0;
+}
+
+textarea {
+  width: 100%;
+  min-height: 170px;
+  padding: 15px;
+  border-radius: 12px;
+  border: 1px solid #40516b;
+  background: #080e1c;
+  color: white;
+  font-size: 16px;
+  resize: vertical;
+}
+
+button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #38bdf8;
+  color: #082032;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#result {
+  display: none;
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #40516b;
+}
+
+.high {
+  background: #451a22;
+  color: #fecaca;
+}
+
+.medium {
+  background: #422e12;
+  color: #fde68a;
+}
+
+.unknown {
+  background: #182b42;
+  color: #bae6fd;
+}
+
+li {
+  margin: 10px 0;
+  line-height: 1.5;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #94a3b8;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">🛡️ FraudLens</div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="shield">🛡️</div>
+  <h1>Check Before You Trust</h1>
+  <p>
+    Identify common warning signs in
+    suspicious messages and offers.
+  </p>
+</section>
+
+<section class="panel">
+  <h2>Scam Message Checker</h2>
+
+  <p>
+    Paste a suspicious message below.
+    Remove passwords, OTPs and personal details.
+  </p>
+
+  <textarea id="message"
+  placeholder="Paste suspicious message here...">
+  </textarea>
+
+  <button onclick="checkMessage()">
+    🔍 Check Message
+  </button>
+
+  <button onclick="clearMessage()"
+  style="background:#263750;color:white">
+    Clear
+  </button>
+
+  <div id="result" aria-live="polite"></div>
+</section>
+
+<section class="panel">
+  <h2>How It Works</h2>
+  <p>1. Paste a suspicious message.</p>
+  <p>2. Check for common warning signs.</p>
+  <p>3. Verify independently before acting.</p>
+</section>
+
+</main>
+
+<footer>
+  FraudLens • Prototype V1
+  <br>
+  Educational screening only.
+  Not a guarantee of safety.
+</footer>
+
+<script>
+function checkMessage() {
+  const message = document
+    .getElementById("message")
+    .value.toLowerCase().trim();
+
+  const result = document
+    .getElementById("result");
+
+  if (!message) {
+    result.style.display = "block";
+    result.className = "unknown";
+    result.textContent =
+      "Please enter a message first.";
+    return;
+  }
+
+  const rules = [
+    {
+      words: [
+        "send otp",
+        "share otp",
+        "share your otp",
+        "share your password",
+        "send password"
+      ],
+      reason:
+        "Requests for secret credentials."
+    },
+    {
+      words: [
+        "registration fee",
+        "pay upfront",
+        "advance payment",
+        "security deposit"
+      ],
+      reason:
+        "Request for an upfront payment."
+    },
+    {
+      words: [
+        "act now",
+        "urgent",
+        "immediately",
+        "last chance"
+      ],
+      reason:
+        "Pressure to act quickly."
+    },
+    {
+      words: [
+        "guaranteed income",
+        "guaranteed profit",
+        "double your money",
+        "easy money"
+      ],
+      reason:
+        "Unrealistic financial promises."
+    },
+    {
+      words: [
+        "claim your prize",
+        "you have won",
+        "lottery winner"
+      ],
+      reason:
+        "Unexpected prize or lottery claim."
+    },
+    {
+      words: [
+        "http://",
+        "bit.ly/",
+        "tinyurl.com/"
+      ],
+      reason:
+        "A link needs independent verification."
+    },
+    {
+      words: [
+        "otp bhejo",
+        "paise bhejo",
+        "pehle payment",
+        "ओटीपी भेज",
+        "पैसे भेज"
+      ],
+      reason:
+        "Possible request for money or OTP."
+    }
+  ];
+
+  const warnings = [];
+
+  rules.forEach(rule => {
+    if (rule.words.some(
+      word => message.includes(word)
+    )) {
+      warnings.push(rule.reason);
+    }
+  });
+
+  result.style.display = "block";
+  result.replaceChildren();
+
+  const heading = document.createElement("h2");
+
+  if (warnings.length >= 2) {
+    result.className = "high";
+    heading.textContent = "Multiple warning signs";
+  } else if (warnings.length === 1) {
+    result.className = "medium";
+    heading.textContent = "Warning sign detected";
+  } else {
+    result.className = "unknown";
+    heading.textContent = "Risk unknown";
+  }
+
+  result.appendChild(heading);
+
+  const list = document.createElement("ul");
+
+  warnings.forEach(warning => {
+    const item = document.createElement("li");
+    item.textContent = warning;
+    list.appendChild(item);
+  });
+
+  result.appendChild(list);
+
+  const advice = document.createElement("p");
+
+  advice.textContent = warnings.length
+    ? "Do not send money or sensitive information. Verify through an official channel."
+    : "No matching warning signs found. This does not mean the message is safe.";
+
+  result.appendChild(advice);
+}
+
+function clearMessage() {
+  document.getElementById("message").value = "";
+  document.getElementById("result")
+    .style.display = "none";
+}
+</script>
+
+</body>
+</html>
