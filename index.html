@@ -267,7 +267,16 @@ function checkMessage() {
       reason: "Possible request for money or OTP."
     }
   ];
-
+  rules.push(
+    {
+      words: ["delivery fee", "shipping fee"],
+      reason: "Delivery-related payment request."
+    },
+    {
+      words: ["will be returned", "will be sent back"],
+      reason: "Possible pressure through a threatened consequence."
+    }
+  );
   const warnings = rules
     .filter(rule => rule.words.some(
       word => message.includes(word)
