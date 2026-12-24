@@ -188,102 +188,91 @@ function checkMessage() {
     .getElementById("message")
     .value.toLowerCase().trim();
 
-  const result = document
-    .getElementById("result");
+  const result = document.getElementById("result");
+  result.replaceChildren();
+  result.style.display = "block";
 
   if (!message) {
-    result.style.display = "block";
     result.className = "unknown";
-    result.textContent =
-      "Please enter a message first.";
+    result.textContent = "Please enter a message first.";
     return;
   }
 
   const rules = [
     {
       words: [
-        "send otp",
-        "share otp",
-        "share your otp",
-        "share your password",
-        "send password"
+        "send otp", "share otp", "share your otp",
+        "share your password", "send password"
       ],
-      reason:
-        "Requests for secret credentials."
+      reason: "Request for confidential information."
     },
     {
       words: [
-        "registration fee",
-        "pay upfront",
-        "advance payment",
-        "security deposit"
+        "registration fee", "pay upfront",
+        "advance payment", "security deposit",
+        "processing fee", "pay a fee"
       ],
-      reason:
-        "Request for an upfront payment."
+      reason: "Possible upfront payment request."
     },
     {
       words: [
-        "act now",
-        "urgent",
-        "immediately",
-        "last chance"
+        "delivery fee", "pay for delivery",
+        "shipping fee", "pay customs",
+        "parcel payment"
       ],
-      reason:
-        "Pressure to act quickly."
+      reason: "Delivery-related payment request."
     },
     {
       words: [
-        "guaranteed income",
-        "guaranteed profit",
-        "double your money",
-        "easy money"
+        "act now", "urgent", "immediately",
+        "last chance", "expires in",
+        "pay today", "pay a delivery fee today"
       ],
-      reason:
-        "Unrealistic financial promises."
+      reason: "Pressure to act quickly."
     },
     {
       words: [
-        "claim your prize",
-        "you have won",
-        "lottery winner"
+        "will be returned", "parcel will be returned",
+        "account will be blocked",
+        "account will be suspended",
+        "will be deactivated"
       ],
-      reason:
-        "Unexpected prize or lottery claim."
+      reason: "Threat or consequence for not acting."
     },
     {
       words: [
-        "http://",
-        "bit.ly/",
-        "tinyurl.com/"
+        "guaranteed income", "guaranteed profit",
+        "double your money", "easy money"
       ],
-      reason:
-        "A link needs independent verification."
+      reason: "Unrealistic financial promises."
     },
     {
       words: [
-        "otp bhejo",
-        "paise bhejo",
-        "pehle payment",
-        "ओटीपी भेज",
-        "पैसे भेज"
+        "claim your prize", "you have won",
+        "lottery winner", "claim your reward"
       ],
-      reason:
-        "Possible request for money or OTP."
+      reason: "Unexpected prize or lottery claim."
+    },
+    {
+      words: [
+        "http://", "bit.ly/", "tinyurl.com/"
+      ],
+      reason: "A link needs independent verification."
+    },
+    {
+      words: [
+        "otp bhejo", "paise bhejo", "pehle payment",
+        "ओटीपी भेज", "पैसे भेज"
+      ],
+      reason: "Possible request for money or OTP."
     }
   ];
 
-  const warnings = [];
-
-  rules.forEach(rule => {
-    if (rule.words.some(
+  const warnings = rules
+    .filter(rule => rule.words.some(
       word => message.includes(word)
-    )) {
-      warnings.push(rule.reason);
-    }
-  });
-
-  result.style.display = "block";
-  result.replaceChildren();
+    ))
+    .map(rule => rule.reason);
 
   const heading = document.createElement("h2");
 
@@ -300,20 +289,19 @@ function checkMessage() {
 
   result.appendChild(heading);
 
-  const list = document.createElement("ul");
-
-  warnings.forEach(warning => {
-    const item = document.createElement("li");
-    item.textContent = warning;
-    list.appendChild(item);
-  });
-
-  result.appendChild(list);
+  if (warnings.length > 0) {
+    const list = document.createElement("ul");
+    warnings.forEach(warning => {
+      const item = document.createElement("li");
+      item.textContent = warning;
+      list.appendChild(item);
+    });
+    result.appendChild(list);
+  }
 
   const advice = document.createElement("p");
-
   advice.textContent = warnings.length
-    ? "Do not send money or sensitive information. Verify through an official channel."
+    ? "Do not send money or sensitive information until you verify through an official channel."
     : "No matching warning signs found. This does not mean the message is safe.";
 
   result.appendChild(advice);
@@ -321,8 +309,9 @@ function checkMessage() {
 
 function clearMessage() {
   document.getElementById("message").value = "";
-  document.getElementById("result")
-    .style.display = "none";
+  const result = document.getElementById("result");
+  result.replaceChildren();
+  result.style.display = "none";
 }
 </script>
 
